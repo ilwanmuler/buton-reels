@@ -6,21 +6,292 @@
   <title>Buton Reels Gratis</title>
   <script src="https://telegram.org/js/telegram-web-app.js"></script>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #111; color: #f5f5f5; }
-    .card { background: #1e1e1e; border-radius: 12px; padding: 14px; margin-bottom: 12px; }
-    .title { font-weight: 700; margin-bottom: 6px; }
-    a { color: #4ea8ff; text-decoration: none; }
+    :root {
+      --bg: #0f1115;
+      --card: #1a1e26;
+      --card-border: #2a303c;
+      --text: #f3f5f8;
+      --muted: #9aa4b2;
+      --accent: #3b82f6;
+      --chip-bg: #232833;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      padding: 16px;
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    header {
+      margin-bottom: 14px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: 20px;
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--card-border);
+      background: var(--card);
+      color: var(--text);
+      font-size: 14px;
+      outline: none;
+      margin-bottom: 10px;
+    }
+
+    .search-box:focus {
+      border-color: var(--accent);
+    }
+
+    .filters {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      margin-bottom: 14px;
+    }
+
+    .chip {
+      border: 1px solid var(--card-border);
+      background: var(--chip-bg);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    .list {
+      display: grid;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--card-border);
+      border-radius: 14px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      color: #93c5fd;
+      white-space: nowrap;
+    }
+
+    .meta {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 12px;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #fff;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 28px 12px;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
-  <h2>Katalog Drama &amp; Reels</h2>
-  <div class="card">
-    <div class="title">Episode 1 — Contoh Judul</div>
-    <div>Durasi 2 menit • <a href="https://t.me/" target="_blank">Tonton</a></div>
-  </div>
+  <header>
+    <h1>Buton Reels Gratis</h1>
+    <p class="subtitle">Katalog drama pendek &amp; reels pilihan</p>
+  </header>
+
+  <input
+    id="searchInput"
+    class="search-box"
+    type="search"
+    placeholder="Cari judul drama atau episode..."
+    autocomplete="off"
+  />
+
+  <div id="filters" class="filters"></div>
+  <div id="catalog" class="list"></div>
+
   <script>
     const tg = window.Telegram?.WebApp;
-    if (tg) { tg.ready(); tg.expand(); }
+    if (tg) {
+      tg.ready();
+      tg.expand();
+    }
+
+    // Ganti data di bawah ini dengan daftar episode dan link asli kamu
+    const EPISODES = [
+      {
+        id: 1,
+        title: "Takdir di Ujung Selat — Ep. 1",
+        genre: "Drama",
+        duration: "03:15",
+        url: "https://t.me/"
+      },
+      {
+        id: 2,
+        title: "Takdir di Ujung Selat — Ep. 2",
+        genre: "Drama",
+        duration: "04:02",
+        url: "https://t.me/"
+      },
+      {
+        id: 3,
+        title: "Rahasia Kota Tua — Ep. 1",
+        genre: "Misteri",
+        duration: "02:50",
+        url: "https://t.me/"
+      },
+      {
+        id: 4,
+        title: "Janji Pulang — Ep. 1",
+        genre: "Romansa",
+        duration: "03:40",
+        url: "https://t.me/"
+      },
+      {
+        id: 5,
+        title: "Kopi Pagi di Pelabuhan — Reels",
+        genre: "Slice of Life",
+        duration: "01:25",
+        url: "https://t.me/"
+      }
+    ];
+
+    const genres = ["Semua", ...new Set(EPISODES.map((item) => item.genre))];
+    let activeGenre = "Semua";
+    let query = "";
+
+    const filtersEl = document.getElementById("filters");
+    const catalogEl = document.getElementById("catalog");
+    const searchEl = document.getElementById("searchInput");
+
+    function renderFilters() {
+      filtersEl.innerHTML = "";
+      genres.forEach((genre) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip" + (genre === activeGenre ? " active" : "");
+        btn.textContent = genre;
+        btn.addEventListener("click", () => {
+          activeGenre = genre;
+          renderFilters();
+          renderCatalog();
+        });
+        filtersEl.appendChild(btn);
+      });
+    }
+
+    function renderCatalog() {
+      const q = query.trim().toLowerCase();
+      const filtered = EPISODES.filter((item) => {
+        const matchGenre = activeGenre === "Semua" || item.genre === activeGenre;
+        const matchQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.genre.toLowerCase().includes(q);
+        return matchGenre && matchQuery;
+      });
+
+      if (!filtered.length) {
+        catalogEl.innerHTML = '<div class="empty">Episode tidak ditemukan.</div>';
+        return;
+      }
+
+      catalogEl.innerHTML = filtered
+        .map(
+          (item) => `
+            <article class="card">
+              <div class="card-top">
+                <h2 class="title">${escapeHtml(item.title)}</h2>
+                <span class="badge">${escapeHtml(item.genre)}</span>
+              </div>
+              <div class="meta">Durasi ${escapeHtml(item.duration)}</div>
+              <div class="actions">
+                <a class="btn" href="${escapeAttr(item.url)}" target="_blank" rel="noopener noreferrer">Tonton</a>
+              </div>
+            </article>
+          `
+        )
+        .join("");
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      const trimmed = String(str).trim();
+      if (/^https?:\/\//i.test(trimmed)) return escapeHtml(trimmed);
+      return "#";
+    }
+
+    searchEl.addEventListener("input", (e) => {
+      query = e.target.value;
+      renderCatalog();
+    });
+
+    renderFilters();
+    renderCatalog();
   </script>
 </body>
 </html>
